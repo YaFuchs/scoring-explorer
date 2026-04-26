@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DiploMatch — סייר קריטריונים</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f0f2f7;color:#1e293b;direction:rtl}
+.app{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{width:290px;background:#0f172a;color:#e2e8f0;position:fixed;right:0;top:0;bottom:0;overflow-y:auto;z-index:10;display:flex;flex-direction:column}
+.sidebar-header{padding:20px 20px 16px;border-bottom:1px solid #1e293b}
+.sidebar-header h1{font-size:18px;font-weight:700;color:#fff;margin-bottom:4px}
+.sidebar-header p{font-size:12px;color:#64748b}
+.sidebar-body{flex:1;overflow-y:auto;padding:12px}
+.cat-group{margin-bottom:16px}
+.cat-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#64748b;padding:6px 10px;margin-bottom:4px}
+.crit-btn{display:flex;align-items:center;gap:8px;width:100%;text-align:right;padding:8px 12px;border:none;background:transparent;color:#94a3b8;cursor:pointer;border-radius:6px;font-size:13px;line-height:1.4;transition:all .15s;font-family:inherit}
+.crit-btn:hover{background:#1e293b;color:#e2e8f0}
+.crit-btn.active{background:#3b82f6;color:#fff}
+.crit-btn .num{font-size:11px;opacity:.5;min-width:18px;text-align:center}
+
+/* Content */
+.content{flex:1;margin-right:290px;padding:32px 40px;min-height:100vh}
+
+/* Welcome */
+.welcome{max-width:700px;margin:60px auto;text-align:center}
+.welcome h2{font-size:28px;margin-bottom:16px;color:#1e293b}
+.welcome p{font-size:15px;color:#64748b;line-height:1.7;margin-bottom:24px}
+.welcome .cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:right}
+.welcome .cat-card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.welcome .cat-card h3{font-size:15px;margin-bottom:4px}
+.welcome .cat-card span{font-size:13px;color:#64748b}
+
+/* Detail */
+.detail{max-width:1000px;margin:0 auto}
+.detail-header{margin-bottom:24px}
+.detail-header h2{font-size:22px;font-weight:700;margin-bottom:4px}
+.detail-header .cat-badge{display:inline-block;font-size:12px;padding:3px 10px;border-radius:20px;font-weight:600}
+.cat-professional{background:#dbeafe;color:#1d4ed8}
+.cat-personal{background:#fce7f3;color:#be185d}
+.cat-preference{background:#d1fae5;color:#047857}
+.cat-equity{background:#fef3c7;color:#92400e}
+
+/* Score Display */
+.score-box{text-align:center;padding:20px;margin-bottom:28px;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.score-value{font-size:52px;font-weight:800;line-height:1;margin-bottom:4px;transition:color .2s}
+.score-label{font-size:13px;color:#64748b}
+.score-green{color:#16a34a}
+.score-yellow{color:#d97706}
+.score-red{color:#dc2626}
+.score-gray{color:#94a3b8}
+.excluded-banner{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:14px;text-align:center;margin-bottom:28px;font-size:14px;color:#92400e}
+.excluded-banner strong{display:block;font-size:16px;margin-bottom:4px}
+
+/* Columns */
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px}
+.column{background:#fff;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.column-title{font-size:16px;font-weight:700;margin-bottom:16px;padding-bottom:12px;display:flex;align-items:center;gap:8px}
+.column-title.cadet{border-bottom:3px solid #3b82f6;color:#1d4ed8}
+.column-title.post{border-bottom:3px solid #8b5cf6;color:#6d28d9}
+.column-subtitle{font-size:12px;color:#64748b;margin-bottom:16px;line-height:1.5;font-style:italic}
+
+.field-group{margin-bottom:20px}
+.field-label{font-size:14px;font-weight:700;margin-bottom:10px;color:#334155}
+
+.option-group{display:flex;flex-direction:column;gap:6px}
+.opt-label{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border:2px solid #e2e8f0;border-radius:8px;cursor:pointer;transition:all .15s;font-size:13px;line-height:1.5;user-select:none}
+.opt-label:hover{border-color:#93c5fd;background:#f0f7ff}
+.opt-label.selected{border-color:#3b82f6;background:#eff6ff}
+.opt-label.selected-post{border-color:#8b5cf6;background:#f5f3ff}
+.opt-label input{margin-top:3px;accent-color:#3b82f6;flex-shrink:0}
+.opt-label.post-opt input{accent-color:#8b5cf6}
+
+/* Formula */
+.formula-box{margin-top:8px;padding:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px}
+.formula-box h4{font-size:13px;font-weight:700;color:#475569;margin-bottom:8px}
+.formula-box p,.formula-box ul{font-size:13px;color:#64748b;line-height:1.7}
+.formula-box ul{padding-right:20px;margin-top:4px}
+.formula-box code{background:#e2e8f0;padding:1px 5px;border-radius:3px;font-size:12px;direction:ltr;display:inline-block}
+
+/* Nav */
+.nav-buttons{display:flex;justify-content:space-between;margin-top:20px}
+.nav-btn{display:flex;align-items:center;gap:6px;padding:10px 20px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit;transition:all .15s;color:#475569}
+.nav-btn:hover{background:#f1f5f9;border-color:#cbd5e1}
+.nav-btn:disabled{opacity:.3;cursor:default}
+.nav-btn .arrow{font-size:18px}
+
+/* Range slider */
+.range-group{display:flex;align-items:center;gap:12px;margin-top:8px}
+.range-group input[type=range]{flex:1;accent-color:#3b82f6}
+.range-group .range-val{font-size:18px;font-weight:700;min-width:30px;text-align:center}
+.range-group.post-range input[type=range]{accent-color:#8b5cf6}
+
+/* Checkbox grid */
+.check-grid{display:flex;flex-wrap:wrap;gap:6px}
+.check-label{display:flex;align-items:center;gap:6px;padding:8px 12px;border:2px solid #e2e8f0;border-radius:8px;cursor:pointer;font-size:13px;transition:all .15s}
+.check-label:hover{border-color:#93c5fd}
+.check-label.checked{border-color:#3b82f6;background:#eff6ff}
+.check-label input{accent-color:#3b82f6}
+
+/* Scrollbar */
+.sidebar-body::-webkit-scrollbar{width:4px}
+.sidebar-body::-webkit-scrollbar-track{background:transparent}
+.sidebar-body::-webkit-scrollbar-thumb{background:#334155;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="sidebar-header">
+      <h1>DiploMatch</h1>
+      <p>סייר קריטריונים — כלי לישיבת עבודה</p>
+    </div>
+    <div class="sidebar-body" id="sidebar"></div>
+  </nav>
+  <main class="content" id="content"></main>
+</div>
+
+<script>
+// ── Scoring Utilities ──
+function gapScore(cadetLevel, postLevel) {
+  const gap = cadetLevel - postLevel;
+  if (gap >= 0) return 100;
+  if (gap === -1) return 55;
+  if (gap === -2) return 25;
+  return 10;
+}
+function gapExplain(cadetLevel, postLevel) {
+  const gap = cadetLevel - postLevel;
+  if (gap >= 0) return `פער = ${gap} (עומד/ת בדרישה) ← 100`;
+  if (gap === -1) return `פער = ${gap} (חסר רמה אחת) ← 55`;
+  if (gap === -2) return `פער = ${gap} (חסרות שתי רמות) ← 25`;
+  return `פער = ${gap} (פער משמעותי) ← 10`;
+}
+
+function needsScore(postProvision, cadetNeed) {
+  const gap = postProvision - cadetNeed;
+  if (gap >= 0) return 100;
+  if (gap === -1) return 55;
+  if (gap === -2) return 25;
+  return 10;
+}
+function needsExplain(postProvision, cadetNeed) {
+  const gap = postProvision - cadetNeed;
+  if (gap >= 0) return `מענה = ${postProvision}, צורך = ${cadetNeed} (מענה מספק) ← 100`;
+  if (gap === -1) return `מענה = ${postProvision}, צורך = ${cadetNeed} (חסרה רמה אחת) ← 55`;
+  if (gap === -2) return `מענה = ${postProvision}, צורך = ${cadetNeed} (חסרות שתי רמות) ← 25`;
+  return `מענה = ${postProvision}, צורך = ${cadetNeed} (פער משמעותי) ← 10`;
+}
+
+function equityBase(prior, post) {
+  const directed = prior === 1 ? post : (prior - post);
+  return Math.max(20, Math.min(100, 40 + 20 * directed));
+}
+
+// Caliber Index REMOVED (DEC-027). Replaced by direct assessment fields:
+// rank_readiness, leadership_resilience, acting_head_readiness
+
+// ── Categories ──
+const CATEGORIES = [
+  { key: 'professional', name: 'התאמה מקצועית', weight: 0.25, cssClass: 'cat-professional' },
+  { key: 'personal', name: 'התאמה אישית', weight: 0.25, cssClass: 'cat-personal' },
+  { key: 'preference', name: 'העדפות', weight: 0.25, cssClass: 'cat-preference' },
+  { key: 'equity', name: 'הוגנות', weight: 0.25, cssClass: 'cat-equity' }
+];
+
+// ── Criteria Definitions ──
+const CRITERIA = [
+  // ═══ PROFESSIONAL ═══
+  {
+    key: 'seniority_alignment', name: 'התאמת ותק', category: 'professional',
+    cadetSubtitle: 'האם שלב השליחות של הצוער/ת מתאים לרמת האחריות של התפקיד',
+    postSubtitle: 'רמת השיבוץ — שליחות ראשונה או שליחות שנייה',
+    cadetFields: [{
+      key: 'seniority_level', label: 'רמת ותק', type: 'radio',
+      options: [
+        { value: 'first_post', label: 'שליחות ראשונה' },
+        { value: 'second_post', label: 'שליחות שנייה' }
+      ]
+    }],
+    postFields: [{
+      key: 'role_seniority', label: 'רמת בכירות התפקיד', type: 'radio',
+      options: [
+        { value: 'junior', label: 'שליחות ראשונה' },
+        { value: 'mid_level', label: 'שליחות שנייה' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.seniority_level === undefined || p.role_seniority === undefined) return null;
+      const s = c.seniority_level, r = p.role_seniority;
+      if ((s === 'first_post' && r === 'junior') || (s === 'second_post' && r === 'mid_level'))
+        return { score: 100, explain: 'התאמה מלאה בין ותק לבכירות ← 100' };
+      if (s === 'second_post' && r === 'junior')
+        return { score: 70, explain: 'צוער בכיר בתפקיד זוטר (over-qualified) ← 70' };
+      if (s === 'first_post' && r === 'mid_level')
+        return { score: 40, explain: 'צוער בתקופה ראשונה לתפקיד בינוני (אפשרי אך לא אידיאלי) ← 40' };
+      return { score: 0, explain: 'שילוב לא ידוע ← 0' };
+    },
+    formula: 'שליחות ראשונה↔שליחות ראשונה או שנייה↔שנייה = 100. שנייה↔ראשונה = 70. ראשונה↔שנייה = 40.'
+  },
+
+  {
+    key: 'combined_role_versatility', name: 'כשירות לתפקיד משולב', category: 'professional',
+    cadetSubtitle: 'האם הצוער/ת מסוגל/ת לעבוד בתפקיד המשלב עבודה מדינית ומנהלית',
+    postSubtitle: 'סוג התפקיד — מדיני, מנהלי, או משולב',
+    cadetFields: [{
+      key: 'combined_role_qualified', label: 'כשירות לתפקיד משולב', type: 'radio',
+      options: [
+        { value: 1, label: 'מתאימ/ה לתפקיד משולב' },
+        { value: 0, label: 'לא מתאימ/ה לתפקיד משולב' }
+      ]
+    }],
+    postFields: [{
+      key: 'post_type', label: 'סוג התפקיד', type: 'radio',
+      options: [
+        { value: 'combined', label: 'משולב (מדיני + חוץ-מנהלי)' },
+        { value: 'political', label: 'מדיני' },
+        { value: 'consular', label: 'חוץ-מנהלי' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.combined_role_qualified === undefined || p.post_type === undefined) return null;
+      if (p.post_type !== 'combined') return { score: null, excluded: true, reason: 'התפקיד אינו משולב' };
+      return { score: c.combined_role_qualified ? 100 : 40,
+        explain: c.combined_role_qualified ? 'כשיר/ה לתפקיד משולב ← 100' : 'לא כשיר/ה לתפקיד משולב ← 40' };
+    },
+    formula: 'כשיר/ה ← 100, לא כשיר/ה ← 40. מוחרג אם התפקיד אינו משולב.'
+  },
+
+  /* SUSPENDED_CRITERIA: post_rank_fit — restore when criterion is revived
+  {
+    key: 'post_rank_fit', name: 'התאמת דרגה', category: 'professional',
+    cadetSubtitle: 'בשלות מקצועית לדרגה דיפלומטית (קלט מחלקת צוערים)',
+    postSubtitle: 'הדרגה המקצועית שהתפקיד דורש',
+    cadetFields: [{
+      key: 'rank_readiness', label: 'בשלות מקצועית לדרגה', type: 'radio',
+      options: [
+        { value: 0, label: 'בשלות מקצועית נמוכה — מתאים/ה לתפקידי כניסה בלבד' },
+        { value: 1, label: 'מוכן/ה לרמת מזכיר/ה ראשון/ה' },
+        { value: 2, label: 'מוכן/ה לרמת יועץ/ת' },
+        { value: 3, label: 'מוכן/ה לרמת ציר/ה יועץ/ת' }
+      ]
+    }],
+    postFields: [{
+      key: 'post_rank', label: 'דרגת התפקיד', type: 'radio',
+      options: [
+        { value: 1, label: 'מזכיר/ה ראשון/ה' },
+        { value: 2, label: 'יועץ/ת' },
+        { value: 3, label: 'ציר/ה יועץ/ת' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.rank_readiness === undefined || p.post_rank === undefined) return null;
+      const gap = c.rank_readiness - p.post_rank;
+      const gapScores = { 0: 100, '-1': 55, '-2': 25, '-3': 10 };
+      const score = gap >= 0 ? 100 : (gapScores[String(gap)] || 10);
+      return { score, explain: `בשלות ${c.rank_readiness} מול דרגה ${p.post_rank} → פער ${gap >= 0 ? '≥ 0' : gap} ← ${score}` };
+    },
+    formula: 'פער = בשלות − דרגה. פער ≥ 0 ← 100, −1 ← 55, −2 ← 25, −3 ← 10.'
+  },
+  */
+
+  {
+    key: 'mentorship_resilience', name: 'התאמה לסביבת הנהגה', category: 'professional',
+    cadetSubtitle: 'חוסן בינאישי בסביבת הנהגה (קלט מחלקת צוערים)',
+    postSubtitle: 'סביבת ההנהגה המקצועית בתפקיד — מאתגרת, סטנדרטית, או תומכת',
+    cadetFields: [{
+      key: 'leadership_resilience', label: 'חוסן בינאישי בסביבת הנהגה', type: 'radio',
+      options: [
+        { value: 0, label: 'חוסן בינאישי נמוך — זקוק/ה לסביבה תומכת ומפתחת' },
+        { value: 1, label: 'חוסן בינאישי בסיסי — מתפקד/ת היטב בסביבה סטנדרטית' },
+        { value: 2, label: 'חוסן בינאישי גבוה — מסוגל/ת להתמודד עם דינמיקה ניהולית מאתגרת' },
+        { value: 3, label: 'חוסן בינאישי גבוה מאוד — מסוגל/ת לתפקד ולהכיל סביבה ניהולית קשה' }
+      ]
+    }],
+    postFields: [{
+      key: 'leadership_environment', label: 'סביבת הנהגה מקצועית', type: 'radio',
+      options: [
+        { value: 0, label: 'סביבה מאתגרת ניהולית (דרישות גבוהות לחוסן בינאישי, תמיכה מקצועית מוגבלת)' },
+        { value: 1, label: 'סביבה סטנדרטית (ללא מבנה חונכות מיוחד, דינמיקה ניהולית ניטרלית)' },
+        { value: 2, label: 'חונכות תומכת זמינה (דיפלומט בכיר מנוסה ומפתח נוכח)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.leadership_resilience === undefined || p.leadership_environment === undefined) return null;
+      if (p.leadership_environment === 1) return { score: null, excluded: true, reason: 'סביבה סטנדרטית — הקריטריון לא רלוונטי' };
+      const r = c.leadership_resilience;
+      if (p.leadership_environment === 0) {
+        const scores = [20, 40, 70, 100];
+        const score = scores[r];
+        return { score, explain: `סביבה מאתגרת, חוסן ${r} ← ${score}` };
+      }
+      const scores = [100, 85, 70, 60];
+      const score = scores[r];
+      return { score, explain: `חונכות תומכת, חוסן ${r} ← ${score}${r === 0 ? ' (ירוויח/ה הכי הרבה)' : ''}` };
+    },
+    formula: 'מאתגרת: חוסן 3←100, 2←70, 1←40, 0←20. סטנדרטית: מוחרג. תומכת: חוסן 0←100, 1←85, 2←70, 3←60.'
+  },
+
+  {
+    key: 'acting_head_fit', name: 'כשירות לשמש כראש נציגות', category: 'professional',
+    cadetSubtitle: 'כשירות לשמש כראש נציגות בפועל (קלט מחלקת צוערים)',
+    postSubtitle: 'האם התפקיד דורש צוער שישמש כראש נציגות',
+    cadetFields: [{
+      key: 'acting_head_readiness', label: 'כשירות לשמש כראש נציגות בפועל', type: 'radio',
+      options: [
+        { value: 0, label: 'לא כשיר/ה — חסרים ניסיון ויכולות הנדרשים' },
+        { value: 1, label: 'כשירות בסיסית — מסוגל/ת למלא מקום בנסיבות חריגות בלבד' },
+        { value: 2, label: 'כשירות טובה — מסוגל/ת לשמש ראש נציגות בפועל ברוב הנסיבות' },
+        { value: 3, label: 'כשירות מלאה — מוכן/ה לשמש ראש נציגות בפועל' }
+      ]
+    }],
+    postFields: [{
+      key: 'no_head_of_mission', label: 'האם אין ראש נציגות בתקופה הרלוונטית?', type: 'radio',
+      options: [
+        { value: 1, label: 'כן — הצוער ידרש לשמש כראש נציגות בפועל' },
+        { value: 0, label: 'לא' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (p.no_head_of_mission === undefined) return null;
+      if (p.no_head_of_mission === 0) return { score: null, excluded: true, reason: 'יש ראש נציגות בתקופה הרלוונטית' };
+      if (c.acting_head_readiness === undefined) return null;
+      const scores = [10, 40, 70, 100];
+      const score = scores[c.acting_head_readiness];
+      return { score, explain: `כשירות ${c.acting_head_readiness} ← ${score}` };
+    },
+    formula: 'כשירות 3←100, 2←70, 1←40, 0←10. מוחרג אם יש ראש נציגות.'
+  },
+
+  {
+    key: 'autonomy', name: 'עצמאות', category: 'professional',
+    cadetSubtitle: 'יכולת העבודה העצמאית של הצוער/ת',
+    postSubtitle: 'רמת העצמאות שהתפקיד דורש',
+    cadetFields: [{
+      key: 'autonomy_demonstrated', label: 'עצמאות שהופגנה', type: 'radio',
+      options: [
+        { value: 0, label: 'זקוק/ה למסגרת מובנית והנחיה שוטפת' },
+        { value: 1, label: 'מסוגל/ת לפעול עצמאית בתוך צוות תומך' },
+        { value: 2, label: 'מסוגל/ת לנהל תחום באופן עצמאי' },
+        { value: 3, label: 'מסוגל/ת לתפקד עצמאית לחלוטין — כולל הקמת פעילות או מילוי מקום בכיר' }
+      ]
+    }],
+    postFields: [{
+      key: 'autonomy_required', label: 'רמת עצמאות נדרשת', type: 'radio',
+      options: [
+        { value: 0, label: 'התפקיד מובנה — הנחיה שוטפת וליווי צמוד זמינים' },
+        { value: 1, label: 'נדרשת עצמאות חלקית — פיקוח ותמיכה זמינים אך לא צמודים' },
+        { value: 2, label: 'נדרשת עצמאות גבוהה — פיקוח מוגבל, ניהול עצמאי של תחומים' },
+        { value: 3, label: 'נדרשת עצמאות מלאה — הצוער/ת פועל/ת ומקבל/ת החלטות באופן עצמאי' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (p.autonomy_required === undefined) return null;
+      if (p.autonomy_required === 0) return { score: null, excluded: true, reason: 'התפקיד מובנה — אין דרישת עצמאות' };
+      if (c.autonomy_demonstrated === undefined) return null;
+      return { score: gapScore(c.autonomy_demonstrated, p.autonomy_required), explain: gapExplain(c.autonomy_demonstrated, p.autonomy_required) };
+    },
+    formula: 'Gap Score. מוחרג אם הנציגות מובנית ללא דרישת עצמאות.'
+  },
+
+  {
+    key: 'team_management', name: 'ניהול צוות', category: 'professional',
+    cadetSubtitle: 'ניסיון הניהול של הצוער/ת',
+    postSubtitle: 'עומס הניהול שהנציגות דורשת',
+    cadetFields: [{
+      key: 'management_experience', label: 'ניסיון ניהולי', type: 'radio',
+      options: [
+        { value: 0, label: 'יכולות ניהוליות נמוכות' },
+        { value: 1, label: 'יכולת הובלת משימות ופרויקטים קטנים' },
+        { value: 2, label: 'יכולת ניהול צוות בינוני והשפעה רוחבית' },
+        { value: 3, label: 'יכולת ניהול צוות גדול — כולל תקציבים, מנהלה ומשאבי אנוש' }
+      ]
+    }],
+    postFields: [{
+      key: 'management_load', label: 'דרישות ניהול', type: 'radio',
+      options: [
+        { value: 0, label: 'תפקיד ללא (או כמעט ללא) ניהול צוות' },
+        { value: 1, label: 'צוות קטן (1–3 עובדים מקומיים)' },
+        { value: 2, label: 'צוות בינוני (4–10 עובדים, שילוב של מקומיים וישראלים)' },
+        { value: 3, label: 'נציגות גדולה (מעל 10 עובדים, אחריות משמעותית על מנהלה/משאבי אנוש/תקציב)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (p.management_load === undefined) return null;
+      if (p.management_load === 0) return { score: null, excluded: true, reason: 'התפקיד אינו דורש ניהול צוות' };
+      if (c.management_experience === undefined) return null;
+      return { score: gapScore(c.management_experience, p.management_load), explain: gapExplain(c.management_experience, p.management_load) };
+    },
+    formula: 'Gap Score: ציון הצוער (0-3) פחות דרישת התפקיד (0-3). פער 0+ ← 100, פער -1 ← 55, פער -2 ← 25, פער -3 ← 10. מוחרג אם התפקיד לא דורש ניהול.'
+  },
+
+  {
+    key: 'facilities_management', name: 'ניהול מתקנים', category: 'professional',
+    cadetSubtitle: 'ניסיון הניהול של הצוער/ת — כמדד לכושר ניהול תשתיות',
+    postSubtitle: 'מורכבות הנכסים והתשתיות בנציגות',
+    cadetFields: [{
+      key: 'management_experience_fac', label: 'ניסיון ניהולי', type: 'radio',
+      options: [
+        { value: 0, label: 'יכולות ניהוליות נמוכות' },
+        { value: 1, label: 'יכולת הובלת משימות ופרויקטים קטנים' },
+        { value: 2, label: 'יכולת ניהול צוות בינוני והשפעה רוחבית' },
+        { value: 3, label: 'יכולת ניהול צוות גדול — כולל תקציבים, מנהלה ומשאבי אנוש' }
+      ]
+    }],
+    postFields: [{
+      key: 'facilities_complexity', label: 'מורכבות תשתיות ונכסים', type: 'radio',
+      options: [
+        { value: 0, label: 'ללא אחריות על נכסים' },
+        { value: 1, label: 'מבנה שגרירות סטנדרטי' },
+        { value: 2, label: 'אתגר ניהולי חריג (מספר נכסים, פרויקטי שיפוץ פעילים, מחלקה קונסולרית גדולה, נספחות גדולה)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (p.facilities_complexity === undefined) return null;
+      if (p.facilities_complexity === 0) return { score: null, excluded: true, reason: 'אין אחריות על מתקנים' };
+      if (c.management_experience_fac === undefined) return null;
+      return { score: gapScore(c.management_experience_fac, p.facilities_complexity), explain: gapExplain(c.management_experience_fac, p.facilities_complexity) };
+    },
+    formula: 'Gap Score: ניסיון ניהולי הצוער מול מורכבות המתקנים. מוחרג אם אין אחריות על נכסים.'
+  },
+
+  {
+    key: 'crisis_resilience', name: 'חוסן במשבר', category: 'professional',
+    cadetSubtitle: 'ניסיון הצוער/ת בניהול משברים',
+    postSubtitle: 'רמת החשיפה למשברים ביעד השירות',
+    cadetFields: [{
+      key: 'crisis_experience', label: 'ניסיון בניהול משברים', type: 'radio',
+      options: [
+        { value: 0, label: 'כושר עמידה נמוך במצב משברי' },
+        { value: 1, label: 'מסוגל/ת להתמודד עם לחץ נקודתי' },
+        { value: 2, label: 'מסוגל/ת לתפקד תחת לחץ מתמשך' },
+        { value: 3, label: 'מסוגל/ת להוביל בזמן משבר' }
+      ]
+    }],
+    postFields: [{
+      key: 'crisis_exposure', label: 'חשיפה למשבר', type: 'radio',
+      options: [
+        { value: 0, label: 'סביבה יציבה ונמוכת סיכון' },
+        { value: 1, label: 'לחץ מזדמן (למשל: עומס תיירים, מתח מדיני תקופתי)' },
+        { value: 2, label: 'סיכון מוגבר (למשל: אי-יציבות אזורית, מתחים בילטרליים בולטים)' },
+        { value: 3, label: 'אזור משבר פעיל (למשל: עימות מזוין, ממשלה עוינת, מגבלות ביטחון חמורות)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (p.crisis_exposure === undefined) return null;
+      if (p.crisis_exposure === 0) return { score: null, excluded: true, reason: 'סביבה יציבה — אין צורך בניסיון משבר' };
+      if (c.crisis_experience === undefined) return null;
+      return { score: gapScore(c.crisis_experience, p.crisis_exposure), explain: gapExplain(c.crisis_experience, p.crisis_exposure) };
+    },
+    formula: 'Gap Score: ניסיון הצוער פחות דרישת התפקיד. מוחרג אם הנציגות בסביבה יציבה.'
+  },
+
+  {
+    key: 'language_proficiency_fit', name: 'רמת שפה', category: 'professional',
+    cadetSubtitle: 'רמת השליטה של הצוער/ת בשפה הנדרשת',
+    postSubtitle: 'שפה נדרשת ורמת מינימום',
+    cadetFields: [{
+      key: 'cadet_lang_level', label: 'רמת השפה הנדרשת אצל הצוער (0-10)', type: 'range', min: 0, max: 10, step: 1
+    }],
+    postFields: [{
+      key: 'required_lang_min', label: 'רמת שפה מינימלית נדרשת (0-10)', type: 'range', min: 0, max: 10, step: 1
+    },
+    {
+      key: 'has_required_lang', label: 'האם יש שפה נדרשת?', type: 'radio',
+      options: [
+        { value: 1, label: 'כן' },
+        { value: 0, label: 'לא (מוחרג)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (p.has_required_lang === undefined) return null;
+      if (p.has_required_lang === 0) return { score: null, excluded: true, reason: 'אין שפה נדרשת לתפקיד' };
+      if (c.cadet_lang_level === undefined || p.required_lang_min === undefined) return null;
+      const cl = c.cadet_lang_level, rl = p.required_lang_min;
+      if (cl === 0) return { score: 0, explain: 'הצוער לא דובר/ת את השפה ← 0' };
+      if (rl === 0) return { score: 100, explain: 'כל רמת שפה מספיקה ← 100' };
+      if (cl < rl) {
+        const s = Math.min((cl / rl) * 50, 50);
+        return { score: Math.round(s * 10) / 10, explain: `רמה ${cl} < דרישה ${rl}: (${cl}/${rl})×50 = ${s.toFixed(1)}` };
+      }
+      if (cl === rl) return { score: 75, explain: `רמה ${cl} = דרישה ${rl} (התאמה מדויקת) ← 75` };
+      const s = 75 + ((cl - rl) / (10 - rl)) * 25;
+      return { score: Math.round(s * 10) / 10, explain: `רמה ${cl} > דרישה ${rl}: 75 + ((${cl}-${rl})/(10-${rl}))×25 = ${s.toFixed(1)}` };
+    },
+    formula: 'לא דובר/ת ← 0. כל רמה מספיקה ← 100. מתחת לדרישה ← (רמה/דרישה)×50. שווה לדרישה ← 75. מעל ← 75-100.'
+  },
+
+  {
+    key: 'language_proximity', name: 'קרבה לשונית', category: 'professional',
+    cadetSubtitle: 'האם יש בתיק השפות שפה קרובה שמקלה על הלמידה',
+    postSubtitle: 'השפה הנדרשת ביעד — כשהצוער/ת לא דובר/ת אותה',
+    cadetFields: [{
+      key: 'best_proximity', label: 'קרבה לשונית הטובה ביותר', type: 'radio',
+      options: [
+        { value: 0, label: 'אין שפה קרובה לשפה הנדרשת' },
+        { value: 30, label: 'קרבה נמוכה (למשל: צרפתית–ספרדית, גרמנית–הולנדית)' },
+        { value: 50, label: 'קרבה בינונית (למשל: ספרדית–פורטוגזית, רוסית–אוקראינית)' },
+        { value: 80, label: 'קרבה גבוהה (למשל: נורבגית–דנית, סרבית–קרואטית)' }
+      ]
+    }],
+    postFields: [{
+      key: 'lang_prox_applicable', label: 'ישימות קריטריון', type: 'radio',
+      options: [
+        { value: 1, label: 'יש שפה נדרשת והצוער לא דובר/ת אותה' },
+        { value: 0, label: 'אין שפה נדרשת, או שהצוער דובר/ת אותה (מוחרג)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (p.lang_prox_applicable === undefined || c.best_proximity === undefined) return null;
+      if (p.lang_prox_applicable === 0) return { score: null, excluded: true, reason: 'אין שפה נדרשת, או שהצוער דובר/ת אותה — מטופל ע"י קריטריון רמת שפה' };
+      return { score: c.best_proximity, explain: `ציון קרבה לשונית הטוב ביותר = ${c.best_proximity}` };
+    },
+    formula: 'ציון הקרבה הגבוה ביותר בין שפות הצוער לשפה הנדרשת (0, 30, 50, או 80). מוחרג אם הצוער דובר/ת את השפה הנדרשת.'
+  },
+
+  /* SUSPENDED_CRITERIA: functional_domain, thematic_expertise, community_engagement, regional_familiarity
+  {
+    key: 'functional_domain', name: 'תחום פונקציונלי', category: 'professional',
+    cadetSubtitle: 'תחומי הניסיון המקצועי של הצוער/ת',
+    postSubtitle: 'התחום המקצועי העיקרי של התפקיד',
+    cadetFields: [{
+      key: 'functional_domains', label: 'תחומי ניסיון', type: 'checkbox',
+      options: [
+        { value: 'political_bilateral', label: 'מדיני-בילטרלי' },
+        { value: 'public_diplomacy', label: 'דיפ"צ ודוברות' },
+        { value: 'multilateral', label: 'מולטילטרלי / ארגונים בינ"ל' },
+        { value: 'consular_operations', label: 'קונסולרי' },
+        { value: 'economic_innovation', label: 'כלכלה וחדשנות' },
+        { value: 'administration_logistics', label: 'מנהלה ולוגיסטיקה' }
+      ]
+    }],
+    postFields: [{
+      key: 'primary_function', label: 'תפקיד ראשי של המשרה', type: 'radio',
+      options: [
+        { value: 'political_bilateral', label: 'מדיני-בילטרלי' },
+        { value: 'public_diplomacy', label: 'דיפ"צ ודוברות' },
+        { value: 'multilateral', label: 'מולטילטרלי / ארגונים בינ"ל' },
+        { value: 'consular_operations', label: 'קונסולרי' },
+        { value: 'economic_innovation', label: 'כלכלה וחדשנות' },
+        { value: 'administration_logistics', label: 'מנהלה ולוגיסטיקה' }
+      ]
+    }],
+    scoreFn(c, p) {
+      const domains = c.functional_domains || [];
+      const pf = p.primary_function;
+      if (domains.length === 0 || pf === undefined) return null;
+      const score = domains.includes(pf) ? 100 : 20;
+      return { score, explain: domains.includes(pf)
+        ? 'התחום הפונקציונלי של התפקיד נמצא ברשימת הצוער ← 100'
+        : 'התחום הפונקציונלי לא ברשימה ← 20' };
+    },
+    formula: 'אם התחום הפונקציונלי של התפקיד נמצא ברשימת התחומים של הצוער ← 100, אחרת ← 20'
+  },
+
+  {
+    key: 'thematic_expertise', name: 'מומחיות תמטית', category: 'professional',
+    cadetSubtitle: 'מומחיות הצוער/ת בנושאים ספציפיים',
+    postSubtitle: 'נושאים שהתפקיד דורש — כל אחד מסומן כ"קריטי" או "רצוי"',
+    cadetFields: [{
+      key: 'thematic_tags', label: 'תחומי מומחיות (בחר/י)', type: 'checkbox',
+      options: [
+        { value: 'security_defense', label: 'ביטחון והגנה' },
+        { value: 'international_law_hr', label: 'משפט בינ״ל וזכויות אדם' },
+        { value: 'holocaust_memory', label: 'שואה וזכרון' },
+        { value: 'economy_trade', label: 'כלכלה ומסחר' },
+        { value: 'science_tech_innovation', label: 'מדע, טכנולוגיה וחדשנות' },
+        { value: 'academia_culture', label: 'אקדמיה ותרבות' },
+        { value: 'digital_diplomacy_media', label: 'דיפלומטיה דיגיטלית ותקשורת' },
+        { value: 'development_aid', label: 'פיתוח ומש״ב' }
+      ]
+    }],
+    postFields: [{
+      key: 'thematic_needs', label: 'צרכים תמטיים של התפקיד', type: 'thematic',
+      options: [
+        { value: 'security_defense', label: 'ביטחון והגנה' },
+        { value: 'international_law_hr', label: 'משפט בינ״ל וזכויות אדם' },
+        { value: 'holocaust_memory', label: 'שואה וזכרון' },
+        { value: 'economy_trade', label: 'כלכלה ומסחר' },
+        { value: 'science_tech_innovation', label: 'מדע, טכנולוגיה וחדשנות' },
+        { value: 'academia_culture', label: 'אקדמיה ותרבות' },
+        { value: 'digital_diplomacy_media', label: 'דיפלומטיה דיגיטלית ותקשורת' },
+        { value: 'development_aid', label: 'פיתוח ומש״ב' }
+      ]
+    }],
+    scoreFn(c, p) {
+      const cadetTags = c.thematic_tags || [];
+      const postNeeds = p.thematic_needs || {};
+      const activeNeeds = Object.entries(postNeeds).filter(([k, v]) => v);
+      if (activeNeeds.length === 0) return { score: null, excluded: true, reason: 'אין דרישות תמטיות לתפקיד' };
+      if (cadetTags.length === 0) return null;
+      let total = 0;
+      let details = [];
+      for (const [tag, priority] of activeNeeds) {
+        if (cadetTags.includes(tag)) {
+          const pts = priority === 'critical' ? 50 : 25;
+          total += pts;
+          details.push(`${tag}: +${pts}`);
+        }
+      }
+      const score = Math.min(total, 100);
+      return { score, explain: details.length ? details.join(', ') + ` = ${score}` : 'אין התאמה תמטית ← 0' };
+    },
+    formula: 'לכל התאמה: +50 (קריטי) או +25 (מועדף). מקסימום 100. מוחרג אם אין צרכים תמטיים.'
+  },
+
+  {
+    key: 'community_engagement', name: 'עבודה קהילתית', category: 'professional',
+    cadetSubtitle: 'ניסיון הצוער/ת בעבודה מול קהילות',
+    postSubtitle: 'הדרישה לעבודה מול קהילה במדינת היעד',
+    cadetFields: [{
+      key: 'community_engagement_experience', label: 'ניסיון בעבודה עם קהילות', type: 'radio',
+      options: [
+        { value: 0, label: 'ללא ניסיון בעבודה עם קהילות יהודיות' },
+        { value: 1, label: 'אינטראקציה בסיסית עם קהילות יהודיות/ישראליות' },
+        { value: 2, label: 'עבודה קהילתית משמעותית (ארגון אירועים, קשרים שוטפים עם הקהילה)' },
+        { value: 3, label: 'מומחיות קהילתית מעמיקה (הובלת אסטרטגיה קהילתית, דו-שיח בין-דתי, תוכניות הנצחת שואה)' }
+      ]
+    }],
+    postFields: [{
+      key: 'community_engagement_required', label: 'דרישת עבודה קהילתית', type: 'radio',
+      options: [
+        { value: 0, label: 'אין קהילה יהודית/ישראלית משמעותית באזור' },
+        { value: 1, label: 'קהילה קטנה, מעורבות מזדמנת' },
+        { value: 2, label: 'קהילה פעילה, נדרשת מעורבות שוטפת' },
+        { value: 3, label: 'קהילה גדולה ומורכבת — מרכזית לפעילות הנציגות' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (p.community_engagement_required === undefined) return null;
+      if (p.community_engagement_required === 0) return { score: null, excluded: true, reason: 'אין קהילה משמעותית באזור' };
+      if (c.community_engagement_experience === undefined) return null;
+      return { score: gapScore(c.community_engagement_experience, p.community_engagement_required), explain: gapExplain(c.community_engagement_experience, p.community_engagement_required) };
+    },
+    formula: 'Gap Score. מוחרג אם אין קהילה יהודית באזור.'
+  },
+
+  {
+    key: 'regional_familiarity', name: 'היכרות אזורית', category: 'professional',
+    cadetSubtitle: 'ניסיון או זיקה לאזור הגיאוגרפי-תרבותי של היעד',
+    postSubtitle: 'האזור שבו ממוקמת הנציגות',
+    cadetFields: [{
+      key: 'regional_experience', label: 'היכרות אזורית ותרבותית', type: 'radio',
+      options: [
+        { value: 0, label: 'ללא היכרות עם האזור' },
+        { value: 1, label: 'ידע אקדמי או ביקור קצר' },
+        { value: 2, label: 'מגורים, עבודה באזור, או שירות בנציגות סמוכה' },
+        { value: 3, label: 'זיקה עמוקה — שירות קודם באזור, קשר תרבותי/אישי, או ניסיון מקצועי נרחב' }
+      ]
+    }],
+    postFields: [{
+      key: 'has_mission', label: 'האם יש נציגות משויכת?', type: 'radio',
+      options: [
+        { value: 1, label: 'כן — הציון מחושב לפי רמת ההיכרות' },
+        { value: 0, label: 'לא — ציון ברירת מחדל 50' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.regional_experience === undefined || p.has_mission === undefined) return null;
+      if (p.has_mission === 0) return { score: 50, explain: 'אין נציגות משויכת ← ציון ברירת מחדל 50' };
+      const s = Math.min(c.regional_experience * 33.3, 100);
+      return { score: Math.round(s * 10) / 10, explain: `רמת היכרות ${c.regional_experience} × 33.3 = ${s.toFixed(1)}` };
+    },
+    formula: 'ציון = רמת היכרות × 33.3 (מקסימום 100). אם אין נציגות ← 50.'
+  },
+  */
+
+  {
+    key: 'spouse_contribution', name: 'תרומת בן/בת זוג', category: 'professional',
+    cadetSubtitle: 'זמינות בן/בת הזוג לתפקיד בנציגות (אית"ן, קצין קשר)',
+    postSubtitle: 'האם הנציגות דורשת בן/בת זוג בתפקיד',
+    cadetFields: [{
+      key: 'spouse_available', label: 'זמינות בן/בת זוג לתפקיד', type: 'radio',
+      options: [
+        { value: 'none', label: 'ללא' },
+        { value: 'admin', label: 'מנהלה' },
+        { value: 'security_liaison', label: 'קצין קשר' },
+        { value: 'flexible', label: 'גמיש' }
+      ]
+    }],
+    postFields: [{
+      key: 'spouse_role_needed', label: 'צורך בתרומת בן/בת זוג', type: 'radio',
+      options: [
+        { value: 'none', label: 'ללא' },
+        { value: 'admin', label: 'מנהלה' },
+        { value: 'security_liaison', label: 'קצין קשר' },
+        { value: 'flexible', label: 'גמיש' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.spouse_available === undefined || p.spouse_role_needed === undefined) return null;
+      if (p.spouse_role_needed === 'none') return { score: null, excluded: true, reason: 'התפקיד לא דורש תרומת בן/בת זוג' };
+      const cv = c.spouse_available, pv = p.spouse_role_needed;
+      if (cv === pv || cv === 'flexible' || pv === 'flexible')
+        return { score: 100, explain: 'התאמה מלאה (או גמישות) ← 100' };
+      if (cv === 'none')
+        return { score: 10, explain: 'אין בן/בת זוג זמין/ה ← 10' };
+      return { score: 60, explain: 'בן/בת זוג זמין/ה אך בתפקיד שונה ← 60' };
+    },
+    formula: 'התאמה מדויקת או גמישות ← 100. סוג שונה ← 60. לא זמין/ה ← 10. מוחרג אם אין צורך.'
+  },
+
+  {
+    key: 'past_mentorship_rotation', name: 'רוטציית חונכות', category: 'professional',
+    cadetSubtitle: 'האם הצוער/ת חווה חונכות קשה בשליחות קודמת — רלוונטי רק לשליחות שנייה',
+    postSubtitle: 'סביבת ההנהגה המקצועית בתפקיד — אותו שדה כמו בקריטריון 14',
+    cadetFields: [
+      { key: 'seniority_pmr', label: 'ותק', type: 'radio', options: [
+        { value: 'first_post', label: 'שליחות ראשונה' },
+        { value: 'second_post', label: 'שליחות שנייה' }
+      ]},
+      { key: 'prior_mentorship_quality', label: 'חוויית חונכות בשליחות קודמת', type: 'radio',
+        options: [
+          { value: 0, label: 'חוויית חונכות קשה (שירת/ה תחת מנהיג/ה קשה או לא תומך/ת)' },
+          { value: 1, label: 'חוויה ניטרלית (ללא חונכות משמעותית, ללא דינמיקה שלילית)' },
+          { value: 2, label: 'חוויית חונכות טובה (שירת/ה תחת מנהיג/ה תומך/ת ומפתח/ת)' }
+        ]
+      }
+    ],
+    postFields: [{
+      key: 'leadership_environment_pmr', label: 'סביבת הנהגה מקצועית', type: 'radio',
+      options: [
+        { value: 0, label: 'סביבה מאתגרת ניהולית (דרישות גבוהות לחוסן בינאישי, תמיכה מקצועית מוגבלת)' },
+        { value: 1, label: 'סביבה סטנדרטית (ללא מבנה חונכות מיוחד, דינמיקה ניהולית ניטרלית)' },
+        { value: 2, label: 'חונכות תומכת זמינה (דיפלומט בכיר מנוסה ומפתח נוכח)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.seniority_pmr === undefined || p.leadership_environment_pmr === undefined) return null;
+      if (c.seniority_pmr === 'first_post') return { score: null, excluded: true, reason: 'שליחות ראשונה — אין חוויה קודמת' };
+      if (c.prior_mentorship_quality === undefined) return null;
+      if (c.prior_mentorship_quality > 0) return { score: null, excluded: true, reason: 'חוויית חונכות קודמת ניטרלית או טובה — אין צורך בהיגוי' };
+      const map = { 0: 20, 1: 60, 2: 100 };
+      const labels = { 0: 'מאתגרת', 1: 'סטנדרטית', 2: 'תומכת' };
+      return { score: map[p.leadership_environment_pmr], explain: `חוויה קשה קודמת + סביבה ${labels[p.leadership_environment_pmr]} ← ${map[p.leadership_environment_pmr]}` };
+    },
+    formula: 'רק לשליחות שנייה עם חוויה קשה: סביבה מאתגרת←20, סטנדרטית←60, תומכת←100. מוחרג: שליחות ראשונה, חוויה ניטרלית/טובה.'
+  },
+
+
+  // ═══ PERSONAL ═══
+  {
+    key: 'family_composition', name: 'הרכב משפחתי', category: 'personal',
+    cadetSubtitle: 'מצב משפחתי — רווק/ה, זוג, עם/ללא ילדים',
+    postSubtitle: 'התאמת היעד לרווקים ולמשפחות',
+    cadetFields: [
+      { key: 'is_couple', label: 'מצב משפחתי', type: 'radio', options: [
+        { value: 0, label: 'רווק/ה' },
+        { value: 1, label: 'בזוגיות (נשוי/אה, ידוע/ה בציבור)' }
+      ]},
+      { key: 'has_children_fc', label: 'ילדים', type: 'radio', options: [
+        { value: 0, label: 'ללא ילדים' },
+        { value: 1, label: 'יש ילדים' }
+      ]}
+    ],
+    postFields: [
+      { key: 'suitable_for_singles', label: 'התאמה ליחידים (0-3)', type: 'range', min: 0, max: 3, step: 1, valueLabels: ['לא מומלץ (מבודד, ללא חיי חברה, קשה לאנשי צוות ללא משפחה)', 'אפשרי (אפשרויות חברתיות מוגבלות, ניתן להסתדר אך לא אידיאלי)', 'מתאים (קהילה חברתית זמינה, בטוח, איכות חיים סבירה)', 'מתאים מאוד (חיי חברה תוססים, קהילה דיפלומטית פעילה, חיי תרבות ובילוי עשירים)'] },
+      { key: 'suitable_for_families', label: 'התאמה למשפחות (0-3)', type: 'range', min: 0, max: 3, step: 1, valueLabels: ['לא מומלץ (לא בטוח, ללא חינוך, ללא שירותי בריאות, ללא טיפול בילדים)', 'אפשרי אך מאתגר (תשתית מוגבלת, דורש הסתגלות גבוהה)', 'מתאים (בתי ספר נאותים, שירותי בריאות, טיפול בילדים, שכונות בטוחות)', 'מתאים מאוד (בתי ספר מצוינים, שירותי בריאות, סביבה ידידותית למשפחות, עזרה ביתית נגישה)'] }
+    ],
+    scoreFn(c, p) {
+      if (c.is_couple === undefined || c.has_children_fc === undefined || p.suitable_for_singles === undefined || p.suitable_for_families === undefined) return null;
+      const ss = p.suitable_for_singles * 33.3;
+      const fs = p.suitable_for_families * 33.3;
+      let score, explain;
+      if (c.is_couple === 0 && c.has_children_fc === 0) {
+        score = Math.min(Math.round(ss * 10) / 10, 100);
+        explain = `רווק/ה ללא ילדים: ציון יחידים = ${score}`;
+      } else if (c.is_couple === 0 && c.has_children_fc === 1) {
+        score = p.suitable_for_singles <= 1 ? Math.max(Math.round((fs - 10) * 10) / 10, 0) : Math.round(fs * 10) / 10;
+        explain = `רווק/ה עם ילדים: ${p.suitable_for_singles <= 1 ? `ציון משפחות - 10 = ${score}` : `ציון משפחות = ${score}`}`;
+      } else if (c.is_couple === 1 && c.has_children_fc === 0) {
+        score = Math.min(Math.round(Math.max(ss, fs) * 10) / 10, 100);
+        explain = `זוג ללא ילדים: max(יחידים ${ss.toFixed(1)}, משפחות ${fs.toFixed(1)}) = ${score}`;
+      } else {
+        score = Math.min(Math.round(fs * 10) / 10, 100);
+        explain = `זוג עם ילדים: ציון משפחות = ${score}`;
+      }
+      return { score, explain };
+    },
+    formula: 'רווק ללא ילדים ← ציון יחידים. זוג עם ילדים ← ציון משפחות. זוג ללא ← max(יחידים, משפחות). רווק עם ילדים ← ציון משפחות (עם קנס אם התאמה ליחידים נמוכה).'
+  },
+
+  {
+    key: 'children_age_stage', name: 'התאמת גיל ילדים', category: 'personal',
+    cadetSubtitle: 'גילאי הילדים במועד תחילת השליחות',
+    postSubtitle: 'התאמת היעד לכל קבוצת גיל (תינוקות, פעוטות, בי"ס, נוער)',
+    cadetFields: [{
+      key: 'child_age_groups', label: 'קבוצות גיל של ילדים (סמן/י את הרלוונטיים)', type: 'checkbox',
+      options: [
+        { value: 'infants', label: 'תינוקות (0–2)' },
+        { value: 'toddlers', label: 'פעוטות (3–5)' },
+        { value: 'school_age', label: 'גיל בית-ספר (6–12)' },
+        { value: 'teens', label: 'נוער (13–17)' }
+      ]
+    }],
+    postFields: [
+      { key: 'suit_infants', label: 'התאמה לתינוקות (0–2) — סולם 0-3', type: 'range', min: 0, max: 3, step: 1, valueLabels: ['לא מתאים (שירותי בריאות ירודים, ללא תשתית טיפול בתינוקות)', 'אפשרי אך מאתגר (שירותים מוגבלים)', 'מתאים (שירותי בריאות נאותים, טיפול בתינוקות זמין)', 'מתאים מאוד (שירותי בריאות מצוינים לתינוקות, טיפול במחיר נגיש, סביבה תומכת)'] },
+      { key: 'suit_toddlers', label: 'התאמה לפעוטות (3–5) — סולם 0-3', type: 'range', min: 0, max: 3, step: 1, valueLabels: ['לא מתאים (ללא תשתית גנים או טיפול בגיל הרך)', 'אפשרי אך מאתגר (אפשרויות מוגבלות לגנים/טיפול)', 'מתאים (גנים ומעונות זמינים, סביבה סבירה)', 'מתאים מאוד (מגוון אפשרויות גנים, סביבה ידידותית לפעוטות)'] },
+      { key: 'suit_school', label: 'התאמה לגיל בית-ספר (6–12) — סולם 0-3', type: 'range', min: 0, max: 3, step: 1, valueLabels: ['לא מתאים (ללא בית ספר בינלאומי, אפשרויות חינוך ירודות)', 'אפשרי אך מאתגר (אפשרות חינוך מוגבלת)', 'מתאים (בתי ספר בינלאומיים ברמה סבירה זמינים)', 'מתאים מאוד (בתי ספר בינלאומיים מצוינים, מגוון אפשרויות)'] },
+      { key: 'suit_teens', label: 'התאמה לנוער (13–17) — סולם 0-3', type: 'range', min: 0, max: 3, step: 1, valueLabels: ['לא מתאים (ללא תיכון בינלאומי, סביבה חברתית דלה לנוער)', 'אפשרי אך מאתגר (אפשרויות מוגבלות)', 'מתאים (תיכון בינלאומי קיים, סביבה חברתית סבירה, חוגים)', 'מתאים מאוד (תיכונות בינלאומיים מצוינים, חיי נוער ותרבות עשירים)'] }
+    ],
+    scoreFn(c, p) {
+      const groups = c.child_age_groups || [];
+      if (groups.length === 0) return { score: null, excluded: true, reason: 'אין ילדים או לא נבחרו קבוצות גיל' };
+      const map = { infants: 'suit_infants', toddlers: 'suit_toddlers', school_age: 'suit_school', teens: 'suit_teens' };
+      let minScore = 999;
+      let details = [];
+      const cadetNeed = 2; // fixed need per age group
+      for (const g of groups) {
+        const provision = p[map[g]];
+        if (provision === undefined) return null;
+        const s = needsScore(provision, cadetNeed);
+        details.push(`${g}: מענה ${provision} מול צורך ${cadetNeed} ← ${s}`);
+        minScore = Math.min(minScore, s);
+      }
+      return { score: minScore, explain: details.join('\n') + `\nציון = מינימום ← ${minScore}` };
+    },
+    formula: 'לכל קבוצת גיל: needs match (מענה הנציגות מול צורך קבוע 2). הציון הוא המינימום בין הקבוצות. מוחרג אם אין ילדים.'
+  },
+
+  {
+    key: 'pet_relocation', name: 'העברת חיית מחמד', category: 'personal',
+    cadetSubtitle: 'האם יש חיית מחמד שצריך להעביר',
+    postSubtitle: 'מידת הידידותיות של היעד לחיות מחמד',
+    cadetFields: [{
+      key: 'has_pet', label: 'חיית מחמד', type: 'radio',
+      options: [
+        { value: 0, label: 'אין חיית מחמד' },
+        { value: 1, label: 'יש חיית מחמד' }
+      ]
+    }],
+    postFields: [{
+      key: 'pet_friendly', label: 'ידידותיות לחיות מחמד', type: 'radio',
+      options: [
+        { value: 0, label: 'בעייתי (הגבלות ייבוא חמורות, הסגר ממושך, דיור אוסר חיות, או סביבה מסוכנת)' },
+        { value: 1, label: 'אפשרי (ניתן לייבא בהשקעה, שירותים וטרינריים זמינים, הגבלות דיור מסוימות)' },
+        { value: 2, label: 'קל (ייבוא פשוט, שירותים וטרינריים טובים, דיור ידידותי לחיות מחמד)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.has_pet === undefined || p.pet_friendly === undefined) return null;
+      if (c.has_pet === 0) return { score: null, excluded: true, reason: 'אין חיית מחמד' };
+      const map = { 0: 10, 1: 60, 2: 100 };
+      return { score: map[p.pet_friendly], explain: `ידידותיות ${p.pet_friendly} ← ${map[p.pet_friendly]}` };
+    },
+    formula: 'בעייתי ← 10, אפשרי ← 60, קל ← 100. מוחרג אם אין חיית מחמד.'
+  },
+
+  {
+    key: 'lgbtq_environment', name: 'סביבת להט"ב', category: 'personal',
+    cadetSubtitle: 'האם סביבה מקבלת ללהט"ב+ רלוונטית לצוער/ת',
+    postSubtitle: 'הסביבה החוקית והחברתית במדינת היעד',
+    cadetFields: [{
+      key: 'lgbtq_relevant', label: 'רלוונטיות', type: 'radio',
+      options: [
+        { value: 0, label: 'לא רלוונטי' },
+        { value: 1, label: 'רלוונטי — חשוב לי/לנו' }
+      ]
+    }],
+    postFields: [{
+      key: 'lgbtq_environment', label: 'סביבת להט"ב בנציגות', type: 'radio',
+      options: [
+        { value: 0, label: 'עוין (הומוסקסואליות מפוללת, רדיפה פעילה, סטיגמה חברתית חמורה)' },
+        { value: 1, label: 'מגביל (לא מפולל אך ללא הגנות חוקיות, סטיגמה חברתית משמעותית, פתיחות מוגבלת)' },
+        { value: 2, label: 'סובלני (הגנות חוקיות קיימות, קבלה חברתית משתנה, קהילה להט"בית נוכחת אך לא בולטת)' },
+        { value: 3, label: 'מקבל (שוויון חוקי מלא, קהילה להט"בית פעילה, ללא חסמים חברתיים משמעותיים)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.lgbtq_relevant === undefined || p.lgbtq_environment === undefined) return null;
+      if (c.lgbtq_relevant === 0) return { score: null, excluded: true, reason: 'לא רלוונטי לצוער' };
+      const map = { 0: 0, 1: 30, 2: 70, 3: 100 };
+      return { score: map[p.lgbtq_environment], explain: `רמת סביבה ${p.lgbtq_environment} ← ${map[p.lgbtq_environment]}` };
+    },
+    formula: 'עוין ← 0, מגביל ← 30, סובלני ← 70, מקבל ← 100. מוחרג אם לא רלוונטי.'
+  },
+
+  {
+    key: 'medical_services', name: 'שירותי רפואה', category: 'personal',
+    cadetSubtitle: 'הצרכים הרפואיים של הצוער/ת ובני משפחתו',
+    postSubtitle: 'רמת השירותים הרפואיים במדינת היעד',
+    cadetFields: [{
+      key: 'medical_dependency', label: 'תלות רפואית', type: 'radio',
+      options: [
+        { value: 0, label: 'ללא צרכים רפואיים מיוחדים מעבר לטיפול שגרתי' },
+        { value: 1, label: 'צרכים קלים (מרשמים שוטפים, בדיקות תקופתיות — זמינים ברוב המדינות)' },
+        { value: 2, label: 'צרכים בינוניים (מעקב מומחים, טיפול שוטף הדורש תשתית רפואית אמינה)' },
+        { value: 3, label: 'צרכים גבוהים (טיפול מורכב או רציף — מעקב אונקולוגי, הריון בסיכון, מצבים נדירים — דורש מוסדות רפואיים מתקדמים)' }
+      ]
+    }],
+    postFields: [{
+      key: 'medical_services_level', label: 'רמת שירותי רפואה', type: 'radio',
+      options: [
+        { value: 0, label: 'מוגבל מאוד (טיפול בסיסי/חירום בלבד, פינוי צפוי עבור כל מצב רציני)' },
+        { value: 1, label: 'בסיסי (רופאים כלליים, מומחים מוגבלים, מספיק לטיפול שגרתי)' },
+        { value: 2, label: 'טוב (בתי חולים אמינים, מומחים זמינים, גישה לרפואה פרטית)' },
+        { value: 3, label: 'מצוין (מרכזים רפואיים מתקדמים, כיסוי מלא של מומחים, טיפול ברמה מערבית)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.medical_dependency === undefined || p.medical_services_level === undefined) return null;
+      if (c.medical_dependency === 0) return { score: null, excluded: true, reason: 'ללא צרכים רפואיים מיוחדים' };
+      return { score: needsScore(p.medical_services_level, c.medical_dependency), explain: needsExplain(p.medical_services_level, c.medical_dependency) };
+    },
+    formula: 'Needs Match: מענה רפואי בנציגות מול צורך הצוער. מוחרג ללא צרכים רפואיים.'
+  },
+
+  {
+    key: 'special_needs', name: 'חינוך מיוחד', category: 'personal',
+    cadetSubtitle: 'רמת הצרכים המיוחדים של ילד/י הצוער/ת',
+    postSubtitle: 'רמת שירותי החינוך המיוחד במדינת היעד',
+    cadetFields: [{
+      key: 'child_special_needs', label: 'רמת צרכים מיוחדים', type: 'radio',
+      options: [
+        { value: 0, label: 'אין צרכים מיוחדים' },
+        { value: 1, label: 'צרכים קלים (התאמות בסיסיות מספיקות — למשל: ליווי בכיתה)' },
+        { value: 2, label: 'צרכים בינוניים (נדרש חינוך מיוחד או טיפול שוטף, זמין בערים מפותחות)' },
+        { value: 3, label: 'צרכים מורכבים (נדרשת רציפות טיפולית ייחודית, מוסדות מתמחים, או טיפול בשפה ספציפית)' }
+      ]
+    }],
+    postFields: [{
+      key: 'special_needs_provision', label: 'מענה לצרכים מיוחדים בנציגות', type: 'radio',
+      options: [
+        { value: 0, label: 'אין שירותי חינוך מיוחד' },
+        { value: 1, label: 'מוגבל (התאמות בסיסיות בבתי ספר בינלאומיים)' },
+        { value: 2, label: 'נאות (תוכניות חינוך מיוחד ייעודיות, שירותי טיפול באנגלית או בשפה מקומית)' },
+        { value: 3, label: 'מצוין (חינוך מיוחד מקיף, מגוון אפשרויות טיפוליות, שירותים באנגלית)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.child_special_needs === undefined || p.special_needs_provision === undefined) return null;
+      if (c.child_special_needs === 0) return { score: null, excluded: true, reason: 'אין צרכים מיוחדים' };
+      return { score: needsScore(p.special_needs_provision, c.child_special_needs), explain: needsExplain(p.special_needs_provision, c.child_special_needs) };
+    },
+    formula: 'Needs Match: מענה הנציגות מול צורך הצוער. מוחרג אם אין צרכים מיוחדים.'
+  },
+
+  {
+    key: 'family_expansion', name: 'הרחבת משפחה', category: 'personal',
+    cadetSubtitle: 'האם מתוכננת הרחבת משפחה בתקופת השירות',
+    postSubtitle: 'רמת שירותי היולדות והמיילדות ביעד',
+    cadetFields: [{
+      key: 'family_expansion_planned', label: 'תכנון הרחבת משפחה', type: 'radio',
+      options: [
+        { value: 0, label: 'לא מתכנן/ת' },
+        { value: 1, label: 'מתכנן/ת הרחבת משפחה בתקופת השירות' }
+      ]
+    }],
+    postFields: [{
+      key: 'maternity_readiness', label: 'מוכנות ללידה/הורות', type: 'radio',
+      options: [
+        { value: 0, label: 'ירוד (טיפול מיילדותי מוגבל, סביבה רפואית בסיכון גבוה להריון, פינוי צפוי ללידה)' },
+        { value: 1, label: 'נאות (בתי חולים סבירים, טיפול מיילדותי סטנדרטי זמין)' },
+        { value: 2, label: 'מצוין (טיפול מיילדותי ויילוד מתקדם, מגוון אפשרויות בתי חולים)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.family_expansion_planned === undefined || p.maternity_readiness === undefined) return null;
+      if (c.family_expansion_planned === 0) return { score: null, excluded: true, reason: 'לא מתכנן/ת הרחבת משפחה' };
+      const map = { 0: 15, 1: 65, 2: 100 };
+      return { score: map[p.maternity_readiness], explain: `מוכנות ${p.maternity_readiness} ← ${map[p.maternity_readiness]}` };
+    },
+    formula: 'ירוד ← 15, נאות ← 65, מצוין ← 100. מוחרג אם לא מתכנן/ת.'
+  },
+
+  {
+    key: 'spouse_employment', name: 'תעסוקת בן/בת זוג', category: 'personal',
+    cadetSubtitle: 'הצורך התעסוקתי של בן/בת הזוג',
+    postSubtitle: 'אפשרויות התעסוקה שמדינת היעד מציעה',
+    cadetFields: [{
+      key: 'spouse_employment_need', label: 'צורך בתעסוקת בן/בת זוג', type: 'radio',
+      options: [
+        { value: 0, label: 'אין בן/בת זוג, או שאין צורך תעסוקתי (פנסיה, עיסוק עצמאי וכו׳)' },
+        { value: 1, label: 'צורך נמוך (בן/בת הזוג יכול/ה לעבוד מרחוק, ללא תלות במיקום)' },
+        { value: 2, label: 'צורך בינוני (בן/בת הזוג מעוניין/ת בתעסוקה מקומית, רציפות קריירה חשובה אך יש גמישות)' },
+        { value: 3, label: 'צורך גבוה (בן/בת הזוג בקריירה מקצועית ספציפית הדורשת שוק עבודה מקומי, רישוי, או גישה מוסדית)' }
+      ]
+    }],
+    postFields: [{
+      key: 'spouse_employment_options', label: 'אפשרויות תעסוקה', type: 'radio',
+      options: [
+        { value: 0, label: 'ללא אפשרויות (אין הסכם תעסוקה, ללא מעסיקים בינלאומיים, משכורות מקומיות נמוכות)' },
+        { value: 1, label: 'מוגבל (הסכם תעסוקה קיים אך אפשרויות מצומצמות, או רק עבודה מקומית בשכר נמוך)' },
+        { value: 2, label: 'בינוני (הסכם תעסוקה פעיל, חברות בינלאומיות מסוימות, או תשתית סבירה לעבודה מרחוק)' },
+        { value: 3, label: 'טוב (הסכם תעסוקה פעיל, מעסיקים בינלאומיים נוכחים, שוק עבודה מקצועי מגוון, תשתית עבודה מרחוק טובה)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.spouse_employment_need === undefined || p.spouse_employment_options === undefined) return null;
+      if (c.spouse_employment_need === 0) return { score: null, excluded: true, reason: 'אין צורך בתעסוקת בן/בת זוג' };
+      return { score: needsScore(p.spouse_employment_options, c.spouse_employment_need), explain: needsExplain(p.spouse_employment_options, c.spouse_employment_need) };
+    },
+    formula: 'Needs Match. מוחרג אם אין צורך בתעסוקת בן/בת זוג.'
+  },
+
+  {
+    key: 'personal_security', name: 'ביטחון אישי', category: 'personal',
+    cadetSubtitle: 'הרגישות הביטחונית האישית של הצוער/ת',
+    postSubtitle: 'רמת הביטחון האישי ביעד',
+    cadetFields: [{
+      key: 'security_sensitivity', label: 'רגישות ביטחונית', type: 'radio',
+      options: [
+        { value: 0, label: 'ללא חשש ביטחוני מוגבר' },
+        { value: 1, label: 'מודעות כללית (העדפה לסביבה בטוחה, ללא פגיעות ספציפית)' },
+        { value: 2, label: 'מוגבר (אישה בודדת, חוויית אירוע ביטחוני בשירות קודם, או בני משפחה עם חרדה מוגברת)' },
+        { value: 3, label: 'גבוה (חוויה טראומטית ביטחונית בשירות קודם, חשש זהותי בולט, או צורך מאושר ע"י עו"ס)' }
+      ]
+    }],
+    postFields: [{
+      key: 'personal_security_level', label: 'רמת ביטחון אישי', type: 'radio',
+      options: [
+        { value: 0, label: 'סיכון גבוה (אזור עימות פעיל, מגבלות חמורות על ביטחון אישי ותנועה)' },
+        { value: 1, label: 'סיכון מוגבר (פשיעה משמעותית, תקריות אנטישמיות, ליווי ביטחוני נדרש לפעילות יומיומית)' },
+        { value: 2, label: 'בינוני (בטוח בדרך כלל עם אמצעי זהירות סטנדרטיים, חששות מזדמנים)' },
+        { value: 3, label: 'בטוח (פשיעה נמוכה, חופש תנועה גבוה, ללא איומים ספציפיים הקשורים לזהות)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.security_sensitivity === undefined || p.personal_security_level === undefined) return null;
+      if (c.security_sensitivity === 0) return { score: null, excluded: true, reason: 'ללא חשש ביטחוני מוגבר' };
+      return { score: needsScore(p.personal_security_level, c.security_sensitivity), explain: needsExplain(p.personal_security_level, c.security_sensitivity) };
+    },
+    formula: 'Needs Match: רמת ביטחון בנציגות מול רגישות הצוער. מוחרג ללא חשש ביטחוני.'
+  },
+
+  {
+    key: 'climate_health', name: 'אקלים ובריאות', category: 'personal',
+    cadetSubtitle: 'רגישות בריאותית לאקלים של הצוער/ת',
+    postSubtitle: 'הסיכון האקלימי-בריאותי ביעד',
+    cadetFields: [{
+      key: 'climate_sensitivity', label: 'רגישות אקלימית', type: 'radio',
+      options: [
+        { value: 0, label: 'ללא רגישות אקלימית-בריאותית' },
+        { value: 1, label: 'רגישות קלה (העדפה לאקלים מתון, רגישות לחום/קור קיצוני)' },
+        { value: 2, label: 'רגישות משמעותית (מתועדת רפואית — אסטמה המחמירה מזיהום אוויר, מצב המושפע מסוג אקלים ספציפי)' },
+        { value: 3, label: 'רגישות קריטית (מצב רפואי המחייב אקלים בטוח, סיכון בריאותי חמור באקלים קיצוני)' }
+      ]
+    }],
+    postFields: [{
+      key: 'climate_risk', label: 'סיכון אקלימי/בריאותי', type: 'radio',
+      options: [
+        { value: 0, label: 'סיכון נמוך (אוויר נקי, אקלים ממוזג)' },
+        { value: 1, label: 'סיכון בינוני (טמפרטורות קיצוניות או זיהום מתון, אך ניתן להסתדר)' },
+        { value: 2, label: 'סיכון גבוה (זיהום אוויר חמור, אקלים קיצוני, או סיכונים סביבתיים בריאותיים ידועים)' },
+        { value: 3, label: 'סיכון קריטי (סכנת חיים לבעלי רגישות — זיהום קיצוני, חום/קור מסכן, מגיפות אנדמיות)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.climate_sensitivity === undefined || p.climate_risk === undefined) return null;
+      if (c.climate_sensitivity === 0) return { score: null, excluded: true, reason: 'ללא רגישות אקלימית' };
+      const safety = 3 - p.climate_risk;
+      return { score: needsScore(safety, c.climate_sensitivity), explain: `בטיחות = 3 − סיכון(${p.climate_risk}) = ${safety}. ${needsExplain(safety, c.climate_sensitivity)}` };
+    },
+    formula: 'Needs Match: בטיחות (3 − סיכון) מול רגישות הצוער. מוחרג ללא רגישות. ככל שהרגישות גבוהה יותר, נדרש אקלים בטוח יותר.'
+  },
+
+  {
+    key: 'proximity_israel', name: 'קרבה לישראל', category: 'personal',
+    cadetSubtitle: 'הצורך של הצוער/ת בקרבה גיאוגרפית לישראל',
+    postSubtitle: 'נגישות היעד לישראל',
+    cadetFields: [{
+      key: 'proximity_need', label: 'צורך בקרבה לישראל', type: 'radio',
+      options: [
+        { value: 0, label: 'ללא צורך מיוחד בקרבה לישראל' },
+        { value: 1, label: 'העדפה קלה (נוחות מסע הביתה, משפחה מורחבת)' },
+        { value: 2, label: 'צורך משמעותי (הורים קשישים, ילדים בגיל מתקרב לצבא, התחייבות משפחתית הדורשת חזרה תקופתית)' },
+        { value: 3, label: 'צורך קריטי (ילד/ה בשירות צבאי פעיל, הורות משותפת עם משמורת, בן/בת משפחה במצב רפואי חריף, צורך מאושר ע"י עו"ס)' }
+      ]
+    }],
+    postFields: [{
+      key: 'israel_connectivity', label: 'נגישות לישראל', type: 'radio',
+      options: [
+        { value: 0, label: 'מרוחק מאוד (ללא טיסות ישירות, מעל 15 שעות, תדירות טיסות נמוכה)' },
+        { value: 1, label: 'רחוק (ללא טיסות ישירות, 8–15 שעות, אך קשרי טיסה סבירים)' },
+        { value: 2, label: 'נגיש (טיסות ישירות זמינות, 3–8 שעות)' },
+        { value: 3, label: 'קרוב (טיסות ישירות תכופות, פחות מ-4 שעות, אפשרות חזרה ביום)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.proximity_need === undefined || p.israel_connectivity === undefined) return null;
+      if (c.proximity_need === 0) return { score: null, excluded: true, reason: 'ללא צורך מיוחד בקרבה לישראל' };
+      return { score: needsScore(p.israel_connectivity, c.proximity_need), explain: needsExplain(p.israel_connectivity, c.proximity_need) };
+    },
+    formula: 'Needs Match: נגישות הנציגות מול צורך הצוער. מוחרג ללא צורך בקרבה.'
+  },
+
+  {
+    key: 'religious_infrastructure', name: 'תשתית דתית', category: 'personal',
+    cadetSubtitle: 'רמת שמירת המצוות של הצוער/ת',
+    postSubtitle: 'התשתית הדתית הזמינה ביעד',
+    cadetFields: [{
+      key: 'religious_observance_level', label: 'רמת שמירת מצוות', type: 'radio',
+      options: [
+        { value: 0, label: 'חילוני/ת — ללא צרכי תשתית דתית' },
+        { value: 1, label: 'מסורתי/ת (מעריך/ה קרבה לחיי קהילה יהודית, מעדיף/ה נגישות למזון כשר אך לא דורש/ת באופן יומיומי)' },
+        { value: 2, label: 'דתי/ה (נדרשים: בית כנסת במרחק הליכה, אספקת מזון כשר, מקווה, חינוך דתי לילדים)' },
+        { value: 3, label: 'שומר/ת מצוות בהקפדה (נדרשים כל הנ"ל בתוספת: חינוך חרדי, עירוב, קהילה אורתודוקסית מבוססת)' }
+      ]
+    }],
+    postFields: [{
+      key: 'religious_infrastructure_level', label: 'תשתית דתית בנציגות', type: 'radio',
+      options: [
+        { value: 0, label: 'אין (ללא בית כנסת, ללא מזון כשר, ללא תשתית קהילה יהודית)' },
+        { value: 1, label: 'מינימלי (בית חב"ד או קהילה קטנה, אספקת כשרות ספוראדית, ללא בתי ספר יהודיים)' },
+        { value: 2, label: 'נאות (בית כנסת פעיל באזור המגורים, אספקת כשרות סדירה, אפשרויות חינוך דתי — לפחות גן או ת"ת)' },
+        { value: 3, label: 'מקיף (מספר בתי כנסת, חנויות/מסעדות כשרות, חינוך דתי וחרדי, מקווה, קהילה מבוססת)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.religious_observance_level === undefined || p.religious_infrastructure_level === undefined) return null;
+      if (c.religious_observance_level === 0) return { score: null, excluded: true, reason: 'ללא צורך בתשתית דתית' };
+      return { score: needsScore(p.religious_infrastructure_level, c.religious_observance_level), explain: needsExplain(p.religious_infrastructure_level, c.religious_observance_level) };
+    },
+    formula: 'Needs Match. מוחרג אם הצוער חילוני.'
+  },
+
+  {
+    key: 'community_presence', name: 'קהילה יהודית', category: 'personal',
+    cadetSubtitle: 'הצורך של הצוער/ת בקהילה ישראלית/יהודית',
+    postSubtitle: 'גודל הקהילה הישראלית/יהודית ביעד',
+    cadetFields: [{
+      key: 'community_need', label: 'צורך בקהילה יהודית', type: 'radio',
+      options: [
+        { value: 0, label: 'ללא צורך מיוחד בקהילה ישראלית/יהודית' },
+        { value: 1, label: 'צורך קל (נחמד שיש קשרים ישראליים, אבל עצמאי/ת חברתית)' },
+        { value: 2, label: 'צורך בינוני (מעריך/ה קהילה פעילה לתמיכה חברתית, שמירה על עברית של הילדים, חגים)' },
+        { value: 3, label: 'צורך גבוה (הקהילה חיונית — למשל: הורה יחיד/ה הזקוק/ה לרשת תמיכה, או משפחה מוכוונת-קהילה מאוד)' }
+      ]
+    }],
+    postFields: [{
+      key: 'jewish_community', label: 'נוכחות קהילה יהודית', type: 'radio',
+      options: [
+        { value: 0, label: 'אין (ללא קהילה יהודית או ישראלית)' },
+        { value: 1, label: 'מינימלי (מספר משפחות ישראליות, נוכחות חב"ד, מפגשים לא-פורמליים)' },
+        { value: 2, label: 'בינוני (קהילה מאורגנת, אירועי שגרירות, תשתית קהילתית מסוימת)' },
+        { value: 3, label: 'גדול (קהילה מבוססת עם מוסדות, בתי ספר, ארגונים חברתיים, תפוצה ישראלית פעילה)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.community_need === undefined || p.jewish_community === undefined) return null;
+      if (c.community_need === 0) return { score: null, excluded: true, reason: 'ללא צורך בקהילה יהודית' };
+      if (p.jewish_community === 0) return { score: 10, explain: 'אין קהילה, יש צורך ← 10' };
+      const s = Math.min((p.jewish_community / c.community_need) * 100, 100);
+      return { score: Math.round(s * 10) / 10, explain: `(נוכחות ${p.jewish_community} / צורך ${c.community_need}) × 100 = ${s.toFixed(1)}` };
+    },
+    formula: 'אין קהילה + יש צורך ← 10. אחרת: min((נוכחות/צורך)×100, 100). מוחרג ללא צורך.'
+  },
+
+
+  // ═══ PREFERENCE ═══
+  {
+    key: 'preference_rank', name: 'דירוג העדפות', category: 'preference',
+    cadetSubtitle: 'מיקום התפקיד בדירוג ההעדפות של הצוער/ת',
+    postSubtitle: 'סה"כ תפקידים שדורגו',
+    cadetFields: [{
+      key: 'rank_position', label: 'מיקום התפקיד בדירוג (1 = ראשון)', type: 'range', min: 1, max: 20, step: 1
+    }],
+    postFields: [{
+      key: 'total_ranked', label: 'סה"כ תפקידים שדורגו', type: 'range', min: 1, max: 20, step: 1
+    }],
+    scoreFn(c, p) {
+      if (c.rank_position === undefined || p.total_ranked === undefined) return null;
+      if (c.rank_position > p.total_ranked) return { score: 0, explain: 'מיקום הדירוג גדול מסה"כ תפקידים ← לא דורג ← 0' };
+      if (p.total_ranked <= 1) return { score: 100, explain: 'תפקיד יחיד בדירוג ← 100' };
+      const s = 100 * (1 - (c.rank_position - 1) / (p.total_ranked - 1));
+      return { score: Math.round(s * 10) / 10, explain: `100 × (1 - (${c.rank_position}-1)/(${p.total_ranked}-1)) = ${s.toFixed(1)}` };
+    },
+    formula: 'ציון = 100 × (1 - (מיקום-1)/(סה"כ-1)). ראשון ← 100%, אחרון ← 0%. תפקיד לא מדורג ← 0.'
+  },
+
+
+  // ═══ EQUITY ═══
+  {
+    key: 'hardship_equity', name: 'הוגנות קושי', category: 'equity',
+    cadetSubtitle: 'הקושי שהצוער/ת כבר עבר/ה בשירות קודם',
+    postSubtitle: 'דירוג הקושי של מדינת היעד',
+    cadetFields: [{
+      key: 'cumulative_hardship', label: 'ציון קושי מצטבר', type: 'radio',
+      options: [
+        { value: 0, label: 'ללא שירות קודם (תקן ראשון)' },
+        { value: 1, label: 'נוח עד קושי קל (מדינה מפותחת עם אתגרים מסוימים)' },
+        { value: 2, label: 'קושי משמעותי (מדינה מתפתחת, מחיר משמעותי באיכות חיים)' },
+        { value: 3, label: 'קושי חמור (אזור עימות, בידוד קיצוני, או תנאים חריפים)' }
+      ]
+    }],
+    postFields: [{
+      key: 'hardship_rating', label: 'דירוג קושי הנציגות', type: 'radio',
+      options: [
+        { value: 0, label: 'נוח (בירה מערבית, תשתית מלאה, איכות חיים גבוהה)' },
+        { value: 1, label: 'קושי קל (אי-נוחויות מסוימות, אך ניתן לחיות בנוחות סבירה)' },
+        { value: 2, label: 'קושי בינוני (ויתורים משמעותיים באיכות חיים, תשתית מוגבלת)' },
+        { value: 3, label: 'קושי חמור (אזור עימות, אקלים קיצוני, תשתית מינימלית, מגבלות תנועה)' }
+      ]
+    }],
+    scoreFn(c, p) {
+      if (c.cumulative_hardship === undefined || p.hardship_rating === undefined) return null;
+      const prior = c.cumulative_hardship;
+      const post = p.hardship_rating;
+
+      if (prior === 0) return { score: null, excluded: true, reason: 'שליחות ראשונה — קריטריון לא רלוונטי, יוחרג מהחישוב' };
+
+      let base = equityBase(prior, post);
+      let capped = false;
+
+      if (prior >= 3 && post >= prior - 1) {
+        const tierBelow = equityBase(prior - 1, post);
+        if (tierBelow < base) { base = tierBelow; capped = true; }
+      }
+
+      const directed = prior === 1 ? post : (prior - post);
+      let direction;
+      if (prior === 1) {
+        direction = directed > 0
+          ? `שירות קל → תפקיד ברמת קושי ${post}: מתקדמ/ת לכיוון עומס הוגן`
+          : `שירות קל → תפקיד נוח: נשאר/ת בנוח`;
+      } else if (directed > 0) {
+        direction = `שירות ברמה ${prior} → תפקיד ברמה ${post}: הקלה לעומת הקודם`;
+      } else if (directed === 0) {
+        direction = `שירות ברמה ${prior} → תפקיד באותה רמה: אין שינוי`;
+      } else {
+        direction = `שירות ברמה ${prior} → תפקיד קשה יותר (${post}): החמרה`;
+      }
+      const cappedNote = capped ? ' (חסום לפי רמת הקושי הקודמת)' : '';
+      return { score: base, explain: `${direction} ← ${base}${cappedNote}` };
+    },
+    formula: 'ציון קודם=0 ← מוחרג. ציון קודם=1 (קל): גבוה יותר ככל שהתפקיד קשה יותר (40→100). ציון קודם≥2 (בינוני/קשה): גבוה יותר ככל שהתפקיד קל יותר (80→20). חסם: ציון קודם=3 לא יעלה על ציון קודם=2 באותו תפקיד.'
+  }
+];
+
+// ── State ──
+let selectedIndex = -1;
+const state = {};
+
+// ── Rendering ──
+function renderSidebar() {
+  const sb = document.getElementById('sidebar');
+  let html = '';
+  const catMap = {};
+  CRITERIA.forEach((cr, i) => {
+    if (!catMap[cr.category]) catMap[cr.category] = [];
+    catMap[cr.category].push({ cr, i });
+  });
+  for (const cat of CATEGORIES) {
+    const items = catMap[cat.key] || [];
+    html += `<div class="cat-group">
+      <div class="cat-title">${cat.name} (${items.length})</div>`;
+    for (const { cr, i } of items) {
+      html += `<button class="crit-btn" data-idx="${i}" onclick="selectCriterion(${i})">
+        <span class="num">${i + 1}</span>${cr.name}</button>`;
+    }
+    html += '</div>';
+  }
+  sb.innerHTML = html;
+}
+
+function selectCriterion(idx) {
+  selectedIndex = idx;
+  // Update sidebar active
+  document.querySelectorAll('.crit-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.idx) === idx));
+  renderDetail();
+}
+
+function renderDetail() {
+  const content = document.getElementById('content');
+  if (selectedIndex < 0) {
+    content.innerHTML = renderWelcome();
+    return;
+  }
+  const cr = CRITERIA[selectedIndex];
+  const cat = CATEGORIES.find(c => c.key === cr.category);
+
+  // Init state for this criterion
+  if (!state[cr.key]) state[cr.key] = { cadet: {}, post: {} };
+  const st = state[cr.key];
+
+  let html = `<div class="detail">
+    <div class="detail-header">
+      <h2>${cr.name}</h2>
+      <span class="cat-badge ${cat.cssClass}">${cat.name}</span>
+    </div>`;
+
+  // Score display
+  html += '<div id="score-area"></div>';
+
+  // Columns
+  html += '<div class="columns">';
+
+  // Cadet side (RIGHT in RTL)
+  html += '<div class="column"><div class="column-title cadet">&#x1f393; צד הצוער</div>';
+  if (cr.cadetSubtitle) html += `<div class="column-subtitle">${cr.cadetSubtitle}</div>`;
+  for (const field of cr.cadetFields) {
+    html += renderField(field, 'cadet', cr.key, st.cadet);
+  }
+  html += '</div>';
+
+  // Post side (LEFT in RTL)
+  html += '<div class="column"><div class="column-title post">&#x1f3e2; צד התפקיד / נציגות</div>';
+  if (cr.postSubtitle) html += `<div class="column-subtitle">${cr.postSubtitle}</div>`;
+  for (const field of cr.postFields) {
+    html += renderField(field, 'post', cr.key, st.post);
+  }
+  html += '</div></div>';
+
+  // Formula
+  html += `<div class="formula-box"><h4>נוסחת חישוב</h4><p>${cr.formula}</p></div>`;
+
+  // Nav buttons
+  html += `<div class="nav-buttons">
+    <button class="nav-btn" onclick="selectCriterion(${selectedIndex + 1})" ${selectedIndex >= CRITERIA.length - 1 ? 'disabled' : ''}>
+      <span class="arrow">&rarr;</span> הבא: ${selectedIndex < CRITERIA.length - 1 ? CRITERIA[selectedIndex + 1].name : ''}
+    </button>
+    <button class="nav-btn" onclick="selectCriterion(${selectedIndex - 1})" ${selectedIndex <= 0 ? 'disabled' : ''}>
+      ${selectedIndex > 0 ? CRITERIA[selectedIndex - 1].name : ''} :הקודם <span class="arrow">&larr;</span>
+    </button>
+  </div>`;
+
+  html += '</div>';
+  content.innerHTML = html;
+  updateScore();
+}
+
+function jsVal(v) { return typeof v === 'string' ? "'" + v + "'" : v; }
+
+function renderField(field, side, crKey, sideState) {
+  let html = `<div class="field-group"><div class="field-label">${field.label}</div>`;
+
+  if (field.type === 'radio') {
+    html += '<div class="option-group">';
+    for (const opt of field.options) {
+      const selected = sideState[field.key] === opt.value;
+      const postClass = side === 'post' ? ' post-opt' : '';
+      const selClass = selected ? (side === 'post' ? ' selected-post' : ' selected') : '';
+      html += `<label class="opt-label${postClass}${selClass}" onclick="event.preventDefault(); setValue('${crKey}','${side}','${field.key}',${jsVal(opt.value)})">
+        <input type="radio" name="${crKey}_${side}_${field.key}" ${selected ? 'checked' : ''}>
+        ${opt.label}</label>`;
+    }
+    html += '</div>';
+  } else if (field.type === 'checkbox') {
+    html += '<div class="check-grid" style="flex-direction:column;gap:6px">';
+    const selected = sideState[field.key] || [];
+    for (const opt of field.options) {
+      const checked = selected.includes(opt.value);
+      html += `<label class="check-label${checked ? ' checked' : ''}" onclick="event.preventDefault(); toggleCheck('${crKey}','${side}','${field.key}',${jsVal(opt.value)})">
+        <input type="checkbox" ${checked ? 'checked' : ''}>
+        ${opt.label}</label>`;
+    }
+    html += '</div>';
+  } else if (field.type === 'range') {
+    const val = sideState[field.key] !== undefined ? sideState[field.key] : field.min;
+    if (sideState[field.key] === undefined) sideState[field.key] = field.min;
+    const rangeClass = side === 'post' ? ' post-range' : '';
+    const valLabel = field.valueLabels ? field.valueLabels[val - field.min] : '';
+    html += `<div class="range-group${rangeClass}">
+      <input type="range" min="${field.min}" max="${field.max}" step="${field.step}" value="${val}"
+        oninput="setRange('${crKey}','${side}','${field.key}',this.value,${field.min},${field.max})">
+      <span class="range-val" id="rv_${crKey}_${side}_${field.key}">${val}</span>
+    </div>`;
+    if (field.valueLabels) {
+      html += `<div class="range-subtitle" id="rs_${crKey}_${side}_${field.key}" style="font-size:12px;color:#64748b;margin-top:4px;line-height:1.5">${valLabel}</div>`;
+    }
+  } else if (field.type === 'thematic') {
+    // Special: thematic needs with priority toggle
+    const needs = sideState[field.key] || {};
+    html += '<div style="display:flex;flex-direction:column;gap:6px">';
+    for (const opt of field.options) {
+      const priority = needs[opt.value] || null;
+      html += `<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid ${priority ? (priority === 'critical' ? '#8b5cf6' : '#93c5fd') : '#e2e8f0'};border-radius:8px">
+        <span style="flex:1;font-size:13px">${opt.label}</span>
+        <button onclick="setThematic('${crKey}','${field.key}','${opt.value}',null)" style="padding:3px 8px;border:1px solid #e2e8f0;border-radius:4px;background:${!priority ? '#f1f5f9' : '#fff'};cursor:pointer;font-size:11px">לא נדרש</button>
+        <button onclick="setThematic('${crKey}','${field.key}','${opt.value}','beneficial')" style="padding:3px 8px;border:1px solid #93c5fd;border-radius:4px;background:${priority === 'beneficial' ? '#dbeafe' : '#fff'};cursor:pointer;font-size:11px">מועדף (+25)</button>
+        <button onclick="setThematic('${crKey}','${field.key}','${opt.value}','critical')" style="padding:3px 8px;border:1px solid #8b5cf6;border-radius:4px;background:${priority === 'critical' ? '#ede9fe' : '#fff'};cursor:pointer;font-size:11px">קריטי (+50)</button>
+      </div>`;
+    }
+    html += '</div>';
+  }
+
+  html += '</div>';
+  return html;
+}
+
+function renderWelcome() {
+  return `<div class="welcome">
+    <h2>סייר קריטריונים — DiploMatch</h2>
+    <p>כלי אינטראקטיבי לבחינת קריטריוני ההתאמה.<br>
+    בחרו קריטריון מהרשימה בצד ימין, סמנו אפשרויות בצד הצוער ובצד התפקיד,<br>
+    וצפו בציון המחושב בזמן אמת.</p>
+    <div class="cats">
+      ${CATEGORIES.map(cat => {
+        const count = CRITERIA.filter(c => c.category === cat.key).length;
+        return `<div class="cat-card"><h3><span class="cat-badge ${cat.cssClass}">${cat.name}</span></h3><span>${count} קריטריונים · משקל ${(cat.weight * 100).toFixed(0)}%</span></div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+// ── Event Handlers ──
+function setValue(crKey, side, fieldKey, value) {
+  if (!state[crKey]) state[crKey] = { cadet: {}, post: {} };
+  state[crKey][side][fieldKey] = value;
+  renderDetail();
+}
+
+function toggleCheck(crKey, side, fieldKey, value) {
+  if (!state[crKey]) state[crKey] = { cadet: {}, post: {} };
+  const arr = state[crKey][side][fieldKey] || [];
+  const idx = arr.indexOf(value);
+  if (idx >= 0) arr.splice(idx, 1);
+  else arr.push(value);
+  state[crKey][side][fieldKey] = arr;
+  renderDetail();
+}
+
+function setRange(crKey, side, fieldKey, value, min, max) {
+  if (!state[crKey]) state[crKey] = { cadet: {}, post: {} };
+  state[crKey][side][fieldKey] = parseInt(value);
+  const el = document.getElementById(`rv_${crKey}_${side}_${fieldKey}`);
+  if (el) el.textContent = value;
+  const sub = document.getElementById(`rs_${crKey}_${side}_${fieldKey}`);
+  if (sub) {
+    const cr = CRITERIA.find(c => c.key === crKey);
+    const fields = side === 'cadet' ? cr.cadetFields : cr.postFields;
+    const field = fields.find(f => f.key === fieldKey);
+    if (field && field.valueLabels) sub.textContent = field.valueLabels[parseInt(value) - min] || '';
+  }
+  updateScore();
+}
+
+function setThematic(crKey, fieldKey, tag, priority) {
+  if (!state[crKey]) state[crKey] = { cadet: {}, post: {} };
+  if (!state[crKey].post[fieldKey]) state[crKey].post[fieldKey] = {};
+  if (priority === null) {
+    delete state[crKey].post[fieldKey][tag];
+  } else {
+    state[crKey].post[fieldKey][tag] = priority;
+  }
+  renderDetail();
+}
+
+function updateScore() {
+  const area = document.getElementById('score-area');
+  if (!area || selectedIndex < 0) return;
+  const cr = CRITERIA[selectedIndex];
+  const st = state[cr.key] || { cadet: {}, post: {} };
+  const result = cr.scoreFn(st.cadet, st.post);
+
+  if (result === null) {
+    area.innerHTML = `<div class="score-box"><div class="score-value score-gray">—</div><div class="score-label">בחר/י אפשרויות משני הצדדים</div></div>`;
+    return;
+  }
+
+  if (result.excluded) {
+    area.innerHTML = `<div class="excluded-banner"><strong>קריטריון מוחרג</strong>${result.reason}</div>`;
+    return;
+  }
+
+  const scoreColor = result.score >= 75 ? 'score-green' : result.score >= 50 ? 'score-yellow' : 'score-red';
+  let extraHtml = result.extra ? `<div style="font-size:12px;color:#64748b;margin-top:4px">${result.extra}</div>` : '';
+  area.innerHTML = `<div class="score-box">
+    <div class="score-value ${scoreColor}">${result.score}</div>
+    <div class="score-label">${result.explain}</div>
+    ${extraHtml}
+  </div>`;
+}
+
+// ── Init ──
+renderSidebar();
+document.getElementById('content').innerHTML = renderWelcome();
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' && selectedIndex < CRITERIA.length - 1) { selectCriterion(selectedIndex + 1); e.preventDefault(); }
+  if (e.key === 'ArrowUp' && selectedIndex > 0) { selectCriterion(selectedIndex - 1); e.preventDefault(); }
+});
+</script>
+</body>
+</html>
